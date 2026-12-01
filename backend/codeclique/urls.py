@@ -1,11 +1,12 @@
 from django.contrib import admin
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path, include
 from rest_framework import routers
 
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
 from apps.courses.views import NodeViewSet, NodeLinkViewSet, ClassGroupSyllabusViewSet
-from apps.users.views import UserViewSet, ClassGroupViewSet, MembershipViewSet
+from apps.users.views import UserViewSet, ClassGroupViewSet, MembershipViewSet, EmailLoginForm
 from apps.records.views import ProgressViewSet
 
 router = routers.SimpleRouter()
@@ -19,7 +20,12 @@ router.register('progress', ProgressViewSet)
 
 urlpatterns = [
     path('api/admin/', admin.site.urls),
-    path('api/auth/', include("rest_framework.urls", namespace="rest_framework")),
+    path('api/auth/', include(([
+        path('login/', LoginView.as_view(
+            template_name='rest_framework/login.html', authentication_form=EmailLoginForm,
+        ), name='login'),
+        path('logout/', LogoutView.as_view(), name='logout'),
+    ], 'rest_framework'))),
     path('api/', include(router.urls)),
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),

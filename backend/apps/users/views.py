@@ -1,6 +1,7 @@
 import random
 import string
 
+from django.contrib.auth.forms import AuthenticationForm
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import action
@@ -17,6 +18,24 @@ from apps.users.serializers import (
     MembershipSerializer,
     UserSerializer,
 )
+
+
+class EmailLoginForm(AuthenticationForm):
+    def clean(self):
+        identifier = self.cleaned_data.get('username')
+        if not identifier or '@' not in identifier or not self.cleaned_data.get('password'):
+            return super().clean()
+
+        try:
+            user = User.objects.get(email__iexact=identifier)
+        except (User.DoesNotExist, User.MultipleObjectsReturned) as exc:
+            raise self.get_invalid_login_error() from exc
+
+        self.cleaned_data['username'] = user.username
+        cleaned_data = super().clean()
+        if self.get_user().pk != user.pk:
+            raise self.get_invalid_login_error()
+        return cleaned_data
 
 
 class UserViewSet(RetrieveModelMixin, UpdateModelMixin, GenericViewSet):

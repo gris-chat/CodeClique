@@ -32,7 +32,7 @@ export class Auth {
 
   async register(payload: RegisterPayload): Promise<UserInfo | null> {
     await fetch(`${this.apiUrl}/auth/login/`);
-    await this.api.post<unknown>(`${this.apiUrl}/auth/register/`, payload);
+    await this.api.post<unknown>(`${this.apiUrl}/users/register/`, payload);
 
     try {
       return await this.getMe();
