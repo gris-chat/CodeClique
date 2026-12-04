@@ -4,12 +4,27 @@
   </div>
 </header>
 
-<section class="chart-section">
-  <section class="bar-chart-section">
-    <app-bar-chart></app-bar-chart>
-  </section>
+@if (dashboard.isLoading()) {
+  <p class="dashboard-message" role="status">Chargement de tes statistiques...</p>
+} @else if (errorMessage(); as message) {
+  <p class="dashboard-message" role="alert">{{ message }}</p>
+} @else if (dashboard.value()) {
+  <section class="chart-section">
+    @if (hasProgressData()) {
+      <section class="bar-chart-section">
+        <app-bar-chart [chartData]="progressChartData()"></app-bar-chart>
+      </section>
+    } @else {
+      <p class="dashboard-message">Aucune progression à afficher pour le moment.</p>
+    }
 
-  <section class="area-chart-section">
-    <app-area-chart></app-area-chart>
+
+    @if (hasActivityData()) {
+      <section class="area-chart-section">
+        <app-area-chart [chartData]="activityChartData()"></app-area-chart>
+      </section>
+    } @else {
+      <p class="dashboard-message">Aucune activité enregistrée pour le moment.</p>
+    }
   </section>
-</section>
+}
